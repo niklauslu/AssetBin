@@ -1,6 +1,8 @@
 import { defineCommand, runMain } from 'citty'
 import configCmd from './commands/config'
 import doctorCmd from './commands/doctor'
+import fetchCmd from './commands/fetch'
+import searchCmd from './commands/search'
 import webCmd from './commands/web'
 
 const main = defineCommand({
@@ -9,6 +11,8 @@ const main = defineCommand({
     web: webCmd,
     doctor: doctorCmd,
     config: configCmd,
+    search: searchCmd,
+    fetch: fetchCmd,
   },
 })
 

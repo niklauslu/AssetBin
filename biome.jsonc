@@ -1,6 +1,6 @@
 {
   "files": {
-    "includes": ["**", "!**/dist"]
+    "includes": ["**", "!**/dist", "!原型"]
   },
   "formatter": {
     "lineWidth": 100,

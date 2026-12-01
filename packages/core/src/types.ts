@@ -1,5 +1,6 @@
 export type AssetType = 'image' | 'video' | 'audio' | 'font' | 'effect' | 'transition' | 'code'
 
+/** 与数据库 assets 表列名一致（snake_case） */
 export interface AssetRow {
   id: string
   type: AssetType
@@ -20,17 +21,17 @@ export interface AssetRow {
   fps: number | null
   ratio: string | null
   source: string | null
-  sourceId: string | null
-  sourceUrl: string | null
+  source_id: string | null
+  source_url: string | null
   author: string | null
   license: string | null
-  licenseUrl: string | null
+  license_url: string | null
   phash: string | null
   thumb: string | null
   /** JSON 数组字符串 */
   colors: string | null
   /** JSON：字体字重、代码依赖等 */
   extra: string | null
-  createdAt: string
-  updatedAt: string
+  created_at: string
+  updated_at: string
 }

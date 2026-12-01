@@ -7,9 +7,20 @@ export interface CheckItem {
   hint?: string
 }
 
+export interface ProviderStatus {
+  id: string
+  displayName: string
+  configured: boolean
+  hint: string
+}
+
 /** doctor 检查：cli 打印成表格，server 原样返回 JSON */
-export function runChecks(core: Core): CheckItem[] {
+export function runChecks(core: Core, providers?: ProviderStatus[]): CheckItem[] {
   const count = (core.db.prepare('SELECT COUNT(*) AS n FROM assets').get() as { n: number }).n
+  const missing = providers?.filter((p) => !p.configured) ?? []
+  const sourceDetail = providers
+    ? providers.map((p) => `${p.displayName} ${p.configured ? '已配置' : '未配置'}`).join(' · ')
+    : '暂未接入 provider'
   return [
     { name: 'Node.js', ok: true, detail: process.version },
     { name: '配置目录', ok: true, detail: core.home },
@@ -26,6 +37,11 @@ export function runChecks(core: Core): CheckItem[] {
           detail: '未检测到（缩略图 / 时长 / 视频 pHash 已降级）',
           hint: 'brew install ffmpeg；或等 aicliplib doctor --install-ffmpeg 接入自动下载',
         },
-    { name: '素材来源', ok: true, detail: '暂未接入 provider（阶段 1 自 AssetVault 搬运）' },
+    {
+      name: '素材来源',
+      ok: true,
+      detail: sourceDetail,
+      hint: missing.length > 0 ? missing.map((p) => p.hint).join('；') : undefined,
+    },
   ]
 }

@@ -2,21 +2,21 @@
 
 ## 命令表
 
-| 命令 | 作用 | 备注 |
-|---|---|---|
-| `aicliplib web [--port N] [--no-open]` | 本地预览界面 | 仅监听 127.0.0.1，默认端口 23580 |
-| `aicliplib find <词> [--type T] [--category C] [--ratio R] [--dur min-max] [--tag T] [--json]` | 查本地库 | 不联网；中文英文各试一次 |
-| `aicliplib get <id> [--out <dir>]` | 取文件 | 默认打印绝对路径；`--out` 复制到目录 |
-| `aicliplib search <词> [--type T] [--source S] [--json]` | 搜网络 | 未配 key 的来源自动跳过并标注 |
-| `aicliplib fetch <source:id> [--collection 名]` | 下载入库 | id 形如 `pexels:abc123` |
-| `aicliplib add <文件或目录> [--type T] [--tag T]` | 收本地文件入 库 | 自动取元数据与感知哈希去重 |
-| `aicliplib save-code [--type code\|transition] [--stdin]` | 存代码 / 转场做法 | 文本素材，不落 media/ |
-| `aicliplib info <id>` | 单条详情 | 含来源、许可、路径 |
-| `aicliplib collection list\|create\|add\|remove` | 收藏篮 | 按剪辑项目分篮 |
-| `aicliplib tag list\|add\|remove` | 标签 | |
-| `aicliplib dedup` | 感知哈希去重 | |
-| `aicliplib config list\|set <key> <value>` | 配置 | key 形如 `providers.pexels.apiKey` |
-| `aicliplib doctor [--install-ffmpeg]` | 环境检查 | 缺 FFmpeg 时可自动下载到 `~/.aicliplib/bin` |
+| 命令                                                                                           | 作用              | 备注                                        |
+| ---------------------------------------------------------------------------------------------- | ----------------- | ------------------------------------------- |
+| `aicliplib web [--port N] [--no-open]`                                                         | 本地预览界面      | 仅监听 127.0.0.1，默认端口 23580            |
+| `aicliplib find <词> [--type T] [--category C] [--ratio R] [--dur min-max] [--tag T] [--json]` | 查本地库          | 不联网；中文英文各试一次                    |
+| `aicliplib get <id> [--out <dir>]`                                                             | 取文件            | 默认打印绝对路径；`--out` 复制到目录        |
+| `aicliplib search <词> [--type T] [--source S] [--json]`                                       | 搜网络            | 未配 key 的来源自动跳过并标注               |
+| `aicliplib fetch <source:id> [--collection 名]`                                                | 下载入库          | id 形如 `pexels:abc123`                     |
+| `aicliplib add <文件或目录> [--type T] [--tag T]`                                              | 收本地文件入 库   | 自动取元数据与感知哈希去重                  |
+| `aicliplib save-code [--type code\|transition] [--stdin]`                                      | 存代码 / 转场做法 | 文本素材，不落 media/                       |
+| `aicliplib info <id>`                                                                          | 单条详情          | 含来源、许可、路径                          |
+| `aicliplib collection list\|create\|add\|remove`                                               | 收藏篮            | 按剪辑项目分篮                              |
+| `aicliplib tag list\|add\|remove`                                                              | 标签              |                                             |
+| `aicliplib dedup`                                                                              | 感知哈希去重      |                                             |
+| `aicliplib config list\|set <key> <value>`                                                     | 配置              | key 形如 `providers.pexels.apiKey`          |
+| `aicliplib doctor [--install-ffmpeg]`                                                          | 环境检查          | 缺 FFmpeg 时可自动下载到 `~/.aicliplib/bin` |
 
 ## `find --json` 输出结构
 

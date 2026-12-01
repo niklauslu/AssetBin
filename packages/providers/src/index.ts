@@ -1,2 +1,5 @@
 export * from './base-provider'
+export * from './mixkit'
+export * from './pexels'
+export * from './pixabay'
 export * from './registry'

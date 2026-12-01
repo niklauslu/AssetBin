@@ -11,4 +11,6 @@ data/
 .aicliplib/
 media/
 out/
+.v2c/
+.video_agent/
 
