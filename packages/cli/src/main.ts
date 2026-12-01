@@ -1,5 +1,6 @@
 import { defineCommand, runMain } from 'citty'
 import addCmd from './commands/add'
+import collectionCmd from './commands/collection'
 import configCmd from './commands/config'
 import dedupCmd from './commands/dedup'
 import doctorCmd from './commands/doctor'
@@ -8,6 +9,8 @@ import findCmd from './commands/find'
 import getCmd from './commands/get'
 import infoCmd from './commands/info'
 import searchCmd from './commands/search'
+import skillCmd from './commands/skill'
+import tagCmd from './commands/tag'
 import webCmd from './commands/web'
 
 const main = defineCommand({
@@ -23,6 +26,9 @@ const main = defineCommand({
     info: infoCmd,
     add: addCmd,
     dedup: dedupCmd,
+    tag: tagCmd,
+    collection: collectionCmd,
+    skill: skillCmd,
   },
 })
 
