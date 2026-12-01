@@ -1,0 +1,14 @@
+.DS_Store
+node_modules/
+dist/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+data/
+.env
+.dev.vars
+.aicliplib/
+media/
+out/
+
