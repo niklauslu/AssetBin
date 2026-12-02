@@ -1,12 +1,12 @@
 # AssetBin
 
-> **面向 AI 视频剪辑与代码视频创作的本地商用素材库与 CLI。**
+> **面向 AI 视频剪辑与代码视频创作的本地「免费可商用」素材库与 CLI。**
 >
 > [English](README.md) · [Agent 使用指南](docs/AGENT.md) · [来源与命令大全](docs/SOURCES.md) · [变更记录](CHANGELOG.md)
 
 ![AssetBin 库预览界面](docs/images/library.png)
 
-AssetBin 把本机 `~/.assetbin` 变成一个给 AI Agent 和创作者共用的本地 SQLite 素材箱——覆盖 **7 大类 × 29 小类**（视频、图片、音频、字体、特效、3D 模型、代码配方），内置 **12 个商用安全来源（8 个零配置免 Key）**，自动完成感知哈希去重、来源与许可留痕，并附带 `assetbin web` 本地只读预览界面。
+AssetBin 把本机 `~/.assetbin` 变成一个给 AI Agent 和创作者共用的本地 SQLite 素材箱——聚合全网**免费可商用**素材，覆盖 **7 大类 × 29 小类**（视频、图片、音频、字体、特效、3D 模型、代码配方），内置 **12 个免费可商用来源（8 个零配置免 Key）**，自动完成感知哈希去重、来源与许可留痕，并附带 `assetbin web` 本地只读预览界面。
 
 ## 界面预览
 
@@ -17,14 +17,14 @@ AssetBin 把本机 `~/.assetbin` 变成一个给 AI Agent 和创作者共用的�
   </tr>
   <tr>
     <td align="center"><sub>视频预览、入出点 FFmpeg 裁剪命令与完整许可留痕</sub></td>
-    <td align="center"><sub>12 个商用来源状态、本机 Key 管理、中英双语与深浅主题</sub></td>
+    <td align="center"><sub>12 个免费可商用来源、本机 Key 管理、中英双语与深浅主题</sub></td>
   </tr>
 </table>
 
 ## 核心特性
 
-- **纯本地、零云端绑定** — SQLite FTS5 + 本机原文件全部存在 `~/.assetbin`；纯 Node.js ≥ 20，无账号无订阅。
-- **12 个商用安全来源（8 个免 Key）** — Mixkit、Openverse、Wikimedia、NASA、Iconify、Fontsource、Poly Haven、Internet Archive 开箱即用；另支持 Pixabay、Smithsonian Open Access、Freesound、Pexels（免费 Key）。默认过滤 NC / ND / SA 风险许可。
+- **纯本地、免费开源** — MIT 开源，SQLite FTS5 + 本机原文件全部存在 `~/.assetbin`；纯 Node.js ≥ 20，无账号无订阅。
+- **12 个免费可商用来源（8 个免 Key）** — Mixkit、Openverse、Wikimedia、NASA、Iconify、Fontsource、Poly Haven、Internet Archive 开箱即用；另支持 Pixabay、Smithsonian Open Access、Freesound、Pexels（免费申请 Key）。默认过滤 NC / ND / SA 风险许可。
 - **原生面向 AI Agent** — 支持通过 `npx skills add niklauslu/AssetBin` 安装 Skill，Agent 自动执行「先查本地库、缺了再补库、输出绝对路径」闭环。
 - **许可自动留痕** — 来源、作者、原页 URL 与许可协议随素材一起入库，进成片有据可查。
 
@@ -46,7 +46,7 @@ assetbin skill install
 
 > 「找一段 9:16 竖屏雨夜街道空镜和一个短转场 whoosh 音效，用 FFmpeg 裁出 5 秒片段。」
 
-Agent 会自动按 `assetbin find`（离线查本地）→ `assetbin search`（搜 12 个商用源）→ `assetbin fetch`（入库留痕）→ `assetbin get <id>` 拿到本地路径使用。详见 [Agent 使用指南](docs/AGENT.md)。
+Agent 会自动按 `assetbin find`（离线查本地）→ `assetbin search`（搜 12 个免费可商用源）→ `assetbin fetch`（入库留痕）→ `assetbin get <id>` 拿到本地路径使用。详见 [Agent 使用指南](docs/AGENT.md)。
 
 ## 快速开始
 

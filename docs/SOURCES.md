@@ -1,8 +1,8 @@
 # Sources, Taxonomy & CLI Reference
 
-## 1. Built-in Commercial-Safe Sources (12)
+## 1. Built-in Free, Commercial-Use Sources (12)
 
-All sources enforce commercial-safe license filtering by default (excluding NC, ND, and Share-Alike where applicable).
+Every source is **free to download** and **cleared for commercial use** (NC, ND, and Share-Alike licenses are filtered out by default).
 
 ### Zero-Config Keyless Sources (8)
 

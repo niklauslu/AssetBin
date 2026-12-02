@@ -1,7 +1,7 @@
 {
   "name": "assetbin",
   "version": "0.2.0",
-  "description": "Local commercial-safe asset library & CLI for AI video editing and creative coding (12 stock sources, SQLite FTS5, pHash dedup, license tracking, local web preview).",
+  "description": "Local library of free, commercial-use assets & CLI for AI video editing and creative coding (12 stock sources, SQLite FTS5, pHash dedup, license tracking, local web preview).",
   "license": "MIT",
   "type": "module",
   "author": "Lu Cong",

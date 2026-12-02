@@ -2,7 +2,7 @@
 
 AssetBin is designed to be operated by AI coding and video-editing agents (Claude Code, Cursor, ZCode, Windsurf, Codex, OpenCode, etc.) through an **Agent Skill** + **JSON CLI**.
 
-Instead of hallucinating broken asset URLs or scraping unlicensed files, your agent checks your local library first, fetches verified commercial-safe media only when needed, and hands you absolute file paths with full license provenance.
+Instead of hallucinating broken asset URLs or scraping unlicensed files, your agent checks your local library first, fetches verified free, commercial-use media only when needed, and hands you absolute file paths with full license provenance.
 
 ## 1. Install the Agent Skill
 

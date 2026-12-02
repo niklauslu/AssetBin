@@ -1,12 +1,12 @@
 # AssetBin
 
-> **Local, commercial-safe asset library & CLI for AI video editing and creative coding.**
+> **Local library of free, commercial-use assets & CLI for AI video editing and creative coding.**
 >
 > [中文文档](README.zh-CN.md) · [Agent Guide](docs/AGENT.md) · [Sources & CLI](docs/SOURCES.md) · [Changelog](CHANGELOG.md)
 
 ![AssetBin Library Preview](docs/images/library.png)
 
-AssetBin turns `~/.assetbin` into a local SQLite media bin for your AI agents and creative workflows—covering **7 asset types** (`video`, `image`, `audio`, `font`, `effect`, `model3d`, `code`) across **12 commercial-safe sources** (8 require zero API keys), with automatic license provenance, 64-bit perceptual hash dedup, and a local read-only preview UI.
+AssetBin turns `~/.assetbin` into a local SQLite media bin for your AI agents and creative workflows—collecting **free, commercial-use** media across **7 asset types** (`video`, `image`, `audio`, `font`, `effect`, `model3d`, `code`) from **12 open & royalty-free sources** (8 require zero API keys), with automatic license provenance, 64-bit perceptual hash dedup, and a local read-only preview UI.
 
 ## Preview
 
@@ -24,7 +24,7 @@ AssetBin turns `~/.assetbin` into a local SQLite media bin for your AI agents an
 ## Highlights
 
 - **Local-first & zero lock-in** — SQLite FTS5 + local media files in `~/.assetbin`; pure Node.js ≥ 20, no cloud account.
-- **12 commercial-safe providers (8 keyless)** — Mixkit, Openverse, Wikimedia, NASA, Iconify, Fontsource, Poly Haven, Internet Archive out of the box, plus Pixabay, Smithsonian Open Access, Freesound, and Pexels with free keys. NC / ND / SA licenses are filtered out by default.
+- **12 free, commercial-use sources (8 keyless)** — Mixkit, Openverse, Wikimedia, NASA, Iconify, Fontsource, Poly Haven, Internet Archive out of the box, plus Pixabay, Smithsonian Open Access, Freesound, and Pexels with free keys. NC / ND / SA licenses are filtered out by default.
 - **Built for AI Agents** — Ships with an Agent Skill (`npx skills add niklauslu/AssetBin`) and deterministic `--json` CLI commands that always check your local bin before going online.
 - **License provenance everywhere** — Source, author, original URL, and license travel with every asset into your final cut.
 
@@ -46,7 +46,7 @@ Once installed, just ask your agent naturally:
 
 > _"Grab a vertical 9:16 rainy night street B-roll and a short whoosh SFX, then trim a 5s clip with FFmpeg."_
 
-The agent automatically runs `assetbin find` (offline) → `assetbin search` (12 commercial sources) → `assetbin fetch` → `assetbin get <id>` and uses the local file path with license attribution. See the full [Agent Integration Guide](docs/AGENT.md).
+The agent automatically runs `assetbin find` (offline) → `assetbin search` (12 free, commercial-use sources) → `assetbin fetch` → `assetbin get <id>` and uses the local file path with license attribution. See the full [Agent Integration Guide](docs/AGENT.md).
 
 ## Quick Start
 
