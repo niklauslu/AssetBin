@@ -78,7 +78,7 @@ function maskedKey(p: ProviderStatus): string {
   if (!entry) return ''
   const field = p.id === 'freesound' ? 'token' : 'apiKey'
   const val = entry[field]
-  return typeof val === 'string' ? val : ''
+  return typeof val === 'string' && val.length > 0 ? '••••••••••••' : ''
 }
 
 async function save(p: ProviderStatus) {

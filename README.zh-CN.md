@@ -1,77 +1,81 @@
 # AssetBin
 
-> 当前版本：`v0.2.0` · [English](README.md) · [变更记录](CHANGELOG.md)
+> **面向 AI 视频剪辑与代码视频创作的本地商用素材库与 CLI。**
+>
+> [English](README.md) · [Agent 使用指南](docs/AGENT.md) · [来源与命令大全](docs/SOURCES.md) · [变更记录](CHANGELOG.md)
 
-**面向 AI 视频剪辑与代码视频创作的本地商用素材库与 CLI。**
+![AssetBin 库预览界面](docs/images/library.png)
 
-把视频空镜、图片、名画史料、PBR 纹理、HDRI、SVG 图标、BGM、音效、字体、3D 模型与代码配方统一收进本机 SQLite 库（`~/.assetbin`）。AI Agent 通过内置 Skill + CLI 先查本地库、缺了再按需上网补库，自动计算感知哈希去重并完整保留来源与商用许可留痕；人通过一条 `assetbin web` 打开本地只读预览界面查看与配置。
+AssetBin 把本机 `~/.assetbin` 变成一个给 AI Agent 和创作者共用的本地 SQLite 素材箱——覆盖 **7 大类 × 29 小类**（视频、图片、音频、字体、特效、3D 模型、代码配方），内置 **12 个商用安全来源（8 个零配置免 Key）**，自动完成感知哈希去重、来源与许可留痕，并附带 `assetbin web` 本地只读预览界面。
+
+## 界面预览
+
+<table>
+  <tr>
+    <td><img src="docs/images/detail.png" alt="素材详情页：视频预览、入出点 FFmpeg 裁剪与许可留痕" /></td>
+    <td><img src="docs/images/settings.png" alt="设置页：12 个来源状态、本机 Key 管理与明暗主题" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>视频预览、入出点 FFmpeg 裁剪命令与完整许可留痕</sub></td>
+    <td align="center"><sub>12 个商用来源状态、本机 Key 管理、中英双语与深浅主题</sub></td>
+  </tr>
+</table>
 
 ## 核心特性
 
-- **纯本地、零云端依赖**：所有数据、原文件、缩略图和配置都保存在本机 `~/.assetbin`，无账号、无付费、不上传。
-- **内置 12 个商用安全来源（8 个零配置免 Key）**：全链路内置商用许可白名单过滤，默认剔除 NC / ND / SA 风险素材。
-- **许可自动留痕**：每条素材记录来源站点、作者、原始页面 URL 与许可协议，进成片有据可查。
-- **原生面向 AI Agent**：自带 `skills/assetbin` Skill（一条命令安装到 `~/.claude` / `~/.agents` / `~/.zcode`）与稳定 `--json` 契约，直接返回本地绝对路径。
-- **7 大类 × 29 小类分类体系**：覆盖 `video` / `image` / `audio` / `font` / `effect` / `model3d` / `code`，精确筛选不串味。
-- **本地只读预览界面**：`assetbin web` 启动本机界面（仅监听 `127.0.0.1`），支持二级小类筛选、视频入出点 FFmpeg 裁剪命令生成、中/英双语与跟随系统/深色/浅色三档主题。
+- **纯本地、零云端绑定** — SQLite FTS5 + 本机原文件全部存在 `~/.assetbin`；纯 Node.js ≥ 20，无账号无订阅。
+- **12 个商用安全来源（8 个免 Key）** — Mixkit、Openverse、Wikimedia、NASA、Iconify、Fontsource、Poly Haven、Internet Archive 开箱即用；另支持 Pixabay、Smithsonian Open Access、Freesound、Pexels（免费 Key）。默认过滤 NC / ND / SA 风险许可。
+- **原生面向 AI Agent** — 支持通过 `npx skills add niklauslu/AssetBin` 安装 Skill，Agent 自动执行「先查本地库、缺了再补库、输出绝对路径」闭环。
+- **许可自动留痕** — 来源、作者、原页 URL 与许可协议随素材一起入库，进成片有据可查。
 
-## 工作方式
+## 让 AI Agent 使用 AssetBin
 
-```text
-平时   assetbin search "rain street" --type video --ratio 9:16  →  assetbin fetch <source:id>
-剪辑   Agent 读 skill → assetbin find "雨夜街道" --type video --json → 拿本地绝对路径去剪
-浏览   assetbin web（打开 http://127.0.0.1:23580 预览本地库与配置 key）
+通过 [`npx skills`](https://skills.sh) 一条命令安装 Skill（兼容 Claude Code、Cursor、ZCode、Windsurf、Codex、OpenCode 等）：
+
+```sh
+npx skills add niklauslu/AssetBin
 ```
 
-## 内置商用素材来源（12 个）
+也可通过内置 CLI 安装：
 
-- **8 个免 Key 开箱即用**：`mixkit`（视频/音频）、`openverse`（图片/音频）、`wikimedia`（图片/视频/音频）、`nasa`（公版太空视/图/音）、`iconify`（SVG 图标）、`fontsource`（开源字体）、`polyhaven`（CC0 纹理/HDRI/3D 模型）、`archive`（Internet Archive 公版视/音）。
-- **4 个需免费 Key（未配自动跳过）**：`pixabay`（图/视）、`smithsonian`（史密森尼 CC0 馆藏图）、`freesound`（专业音效/环境音）、`pexels`（图/视）。
+```sh
+assetbin skill install
+```
 
-详细申请入口、配置命令与商用合规避坑清单见 [docs/PROVIDER_KEYS.md](docs/PROVIDER_KEYS.md)。
+装好后直接用自然语言让 Agent 干活即可：
+
+> 「找一段 9:16 竖屏雨夜街道空镜和一个短转场 whoosh 音效，用 FFmpeg 裁出 5 秒片段。」
+
+Agent 会自动按 `assetbin find`（离线查本地）→ `assetbin search`（搜 12 个商用源）→ `assetbin fetch`（入库留痕）→ `assetbin get <id>` 拿到本地路径使用。详见 [Agent 使用指南](docs/AGENT.md)。
 
 ## 快速开始
 
-> 需要 **Node.js ≥ 20**（纯 Node，无 Bun 依赖）；FFmpeg 为软依赖，装了可自动探测视频元数据与生成帧缩略图。
+> 需要 **Node.js ≥ 20**；FFmpeg 为软依赖（装了可自动探测视频元数据与生成帧缩略图）。
 
 ```sh
 git clone https://github.com/niklauslu/AssetBin.git
 cd AssetBin
-pnpm install
-pnpm build
+pnpm install && pnpm build
 
 pnpm --filter assetbin dev doctor         # 检查运行环境与来源状态
-pnpm --filter assetbin dev skill install  # 安装 Agent Skill
-pnpm dev:cli web                          # 打开本地预览界面
+pnpm --filter assetbin dev search "whoosh" --type audio --json
+pnpm dev:cli web                          # 打开本地预览界面 http://127.0.0.1:23580
 ```
 
-发布到 npm 后也可直接全局安装：
+发布到 npm 后也可全局安装：
 
 ```sh
 npm install -g assetbin
-assetbin doctor
-assetbin skill install
-assetbin web
+assetbin doctor && assetbin web
 ```
 
-## 开发命令
+## 文档导航
 
-```sh
-pnpm install
-pnpm dev:cli web --no-open       # CLI + API + 内嵌界面
-pnpm dev:web                     # 前端 Vite 热更新
-pnpm typecheck && pnpm test && pnpm lint && pnpm build
-pnpm version:bump patch          # 同步升级全仓版本号（patch / minor / major / x.y.z）
-```
-
-## 文档
-
-- [需求说明](docs/REQUIREMENTS.md) — 做什么、不做什么、7 大类 × 29 小类定义
-- [技术设计](docs/TECHNICAL_DESIGN.md) — 架构、数据模型、Provider 契约、CLI、Skill、Web
-- [路线图](docs/ROADMAP.md) — 分阶段计划与版本里程碑
-- [API Key 申请清单](docs/PROVIDER_KEYS.md) — 来源申请入口与商用合规避坑表
-- [贡献指南](CONTRIBUTING.md) — 本地开发与新增 Provider 规范
-- [变更记录](CHANGELOG.md) — 各版本更新说明
+- [Agent 使用指南](docs/AGENT.md) — `npx skills` 安装、Agent 工作流、`--json` 契约与 Prompt 示例
+- [来源、分类与 CLI 参考](docs/SOURCES.md) — 12 个商用来源全表、7 大类 × 29 小类与完整命令速查
+- [API Key 申请清单](docs/PROVIDER_KEYS.md) — 免费 Key 申请入口与商用合规避坑说明
+- [技术设计](docs/TECHNICAL_DESIGN.md) · [需求说明](docs/REQUIREMENTS.md) · [路线图](docs/ROADMAP.md)
+- [贡献指南](CONTRIBUTING.md) · [变更记录](CHANGELOG.md)
 
 ## 开源协议
 

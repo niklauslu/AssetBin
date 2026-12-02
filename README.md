@@ -1,127 +1,81 @@
 # AssetBin
 
-> Current version: `v0.2.0` · [中文文档](README.zh-CN.md) · [Changelog](CHANGELOG.md)
+> **Local, commercial-safe asset library & CLI for AI video editing and creative coding.**
+>
+> [中文文档](README.zh-CN.md) · [Agent Guide](docs/AGENT.md) · [Sources & CLI](docs/SOURCES.md) · [Changelog](CHANGELOG.md)
 
-**A local, commercial-safe asset library & CLI built for AI video editing and creative coding.**
+![AssetBin Library Preview](docs/images/library.png)
 
-Collect stock videos, photos, artwork, PBR textures, HDRIs, SVG icons, SFX, BGM, fonts, 3D models, and code recipes into a single local SQLite library (`~/.assetbin`). Your AI agents search locally first via an Agent Skill + JSON CLI, fetch missing commercial-safe assets on demand with full license provenance, and deduplicate everything automatically.
+AssetBin turns `~/.assetbin` into a local SQLite media bin for your AI agents and creative workflows—covering **7 asset types** (`video`, `image`, `audio`, `font`, `effect`, `model3d`, `code`) across **12 commercial-safe sources** (8 require zero API keys), with automatic license provenance, 64-bit perceptual hash dedup, and a local read-only preview UI.
 
-## Why AssetBin
+## Preview
 
-- **Local-first, zero cloud lock-in**: Everything lives in `~/.assetbin` (SQLite FTS5 + media files + thumbnails + 64-bit perceptual hash).
-- **12 commercial-safe providers built in (8 require zero API keys)**: License filtering rejects non-commercial (NC), no-derivatives (ND), and share-alike (SA) pitfalls by default.
-- **License provenance by design**: Every ingested file records source, author, original URL, and license so nothing enters your final cut without attribution context.
-- **Built for AI Agents**: Ships with an installable Agent Skill (`assetbin skill install`) and stable `--json` contracts returning absolute local paths.
-- **7 top-level types × 29 categories**: Covers `video`, `image`, `audio`, `font`, `effect`, `model3d`, and `code` for Remotion, Three.js, FFmpeg, and NLE workflows.
-- **Read-only local web UI**: Run `assetbin web` to browse, preview, copy FFmpeg trim commands (in/out points), switch dark/light themes and EN/ZH UI, and manage provider keys.
+<table>
+  <tr>
+    <td><img src="docs/images/detail.png" alt="Asset detail with video trim command and license provenance" /></td>
+    <td><img src="docs/images/settings.png" alt="Provider key settings and dark/light theme" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Video preview, IN/OUT FFmpeg trim command & license provenance</sub></td>
+    <td align="center"><sub>12 built-in providers, local key management, EN/ZH & Dark/Light UI</sub></td>
+  </tr>
+</table>
 
-## How It Works
+## Highlights
 
-```text
-Collect   assetbin search "rain street" --type video --ratio 9:16  →  assetbin fetch <source:id>
-Edit      Agent reads skill → assetbin find "rain" --type video --json → absolute local path
-Browse    assetbin web  (opens read-only local preview at http://127.0.0.1:23580)
+- **Local-first & zero lock-in** — SQLite FTS5 + local media files in `~/.assetbin`; pure Node.js ≥ 20, no cloud account.
+- **12 commercial-safe providers (8 keyless)** — Mixkit, Openverse, Wikimedia, NASA, Iconify, Fontsource, Poly Haven, Internet Archive out of the box, plus Pixabay, Smithsonian Open Access, Freesound, and Pexels with free keys. NC / ND / SA licenses are filtered out by default.
+- **Built for AI Agents** — Ships with an Agent Skill (`npx skills add niklauslu/AssetBin`) and deterministic `--json` CLI commands that always check your local bin before going online.
+- **License provenance everywhere** — Source, author, original URL, and license travel with every asset into your final cut.
+
+## Use with AI Agents
+
+Install the Agent Skill with [`npx skills`](https://skills.sh) (works with Claude Code, Cursor, ZCode, Windsurf, Codex, OpenCode, etc.):
+
+```sh
+npx skills add niklauslu/AssetBin
 ```
 
-## Built-in Commercial-Safe Sources (12)
+Or install via the built-in CLI command:
 
-### Zero-Config (8 keyless sources)
+```sh
+assetbin skill install
+```
 
-| Source                | ID           | Types                                    | License Policy                                                   |
-| :-------------------- | :----------- | :--------------------------------------- | :--------------------------------------------------------------- |
-| **Mixkit**            | `mixkit`     | `video` · `audio`                        | Mixkit License (free commercial)                                 |
-| **Openverse**         | `openverse`  | `image` · `audio`                        | Strictly `cc0,pdm,by`                                            |
-| **Wikimedia Commons** | `wikimedia`  | `image` · `video` · `audio`              | CC0 / Public Domain / CC-BY (excludes NC/ND/SA)                  |
-| **NASA Library**      | `nasa`       | `video` · `image` · `audio`              | Public Domain (NASA)                                             |
-| **Iconify**           | `iconify`    | `image` (`icon` SVG)                     | SPDX commercial allowlist (MIT / Apache-2.0 / ISC / CC0 / CC-BY) |
-| **Fontsource**        | `fontsource` | `font` (TTF / WOFF2)                     | OFL-1.1 / Apache-2.0                                             |
-| **Poly Haven**        | `polyhaven`  | `image` (`texture` / `hdri`) · `model3d` | 100% CC0 1.0                                                     |
-| **Internet Archive**  | `archive`    | `video` · `audio`                        | Strictly Public Domain / CC0                                     |
+Once installed, just ask your agent naturally:
 
-### Optional Free API Key (4 sources)
+> _"Grab a vertical 9:16 rainy night street B-roll and a short whoosh SFX, then trim a 5s clip with FFmpeg."_
 
-Unconfigured sources are skipped automatically during search without breaking other providers. Keys are stored locally in `~/.assetbin/config.json` and never leave your machine.
-
-| Source                      | ID            | Types                                             | Config Command                                           |
-| :-------------------------- | :------------ | :------------------------------------------------ | :------------------------------------------------------- |
-| **Pixabay**                 | `pixabay`     | `image` · `video`                                 | `assetbin config set providers.pixabay.apiKey <key>`     |
-| **Smithsonian Open Access** | `smithsonian` | `image` (`artwork` / `photo`, CC0)                | `assetbin config set providers.smithsonian.apiKey <key>` |
-| **Freesound**               | `freesound`   | `audio` (`sfx` / `ambience` / `bgm`, CC0 / CC-BY) | `assetbin config set providers.freesound.token <token>`  |
-| **Pexels**                  | `pexels`      | `image` · `video`                                 | `assetbin config set providers.pexels.apiKey <key>`      |
-
-See [docs/PROVIDER_KEYS.md](docs/PROVIDER_KEYS.md) for signup links and license compliance notes.
+The agent automatically runs `assetbin find` (offline) → `assetbin search` (12 commercial sources) → `assetbin fetch` → `assetbin get <id>` and uses the local file path with license attribution. See the full [Agent Integration Guide](docs/AGENT.md).
 
 ## Quick Start
 
-> Requires **Node.js ≥ 20** (pure Node, no Bun dependency). FFmpeg is optional and enables video metadata probing & frame thumbnails.
-
-### Run from source
+> Requires **Node.js ≥ 20**. FFmpeg is optional (enables video probing and frame thumbnails).
 
 ```sh
 git clone https://github.com/niklauslu/AssetBin.git
 cd AssetBin
-pnpm install
-pnpm build
+pnpm install && pnpm build
 
-# Verify environment & providers
-pnpm --filter assetbin dev doctor
-
-# Install the Agent Skill into ~/.claude / ~/.agents / ~/.zcode
-pnpm --filter assetbin dev skill install
-
-# Search across configured providers and fetch into ~/.assetbin
+pnpm --filter assetbin dev doctor         # Check runtime & provider status
 pnpm --filter assetbin dev search "whoosh" --type audio --json
-pnpm --filter assetbin dev fetch freesound:877981
-
-# Launch local web preview (127.0.0.1:23580)
-pnpm dev:cli web
+pnpm dev:cli web                          # Open local UI at http://127.0.0.1:23580
 ```
 
-### Global install (once published to npm)
+Once published to npm, you can also install globally:
 
 ```sh
 npm install -g assetbin
-assetbin doctor
-assetbin skill install
-assetbin web
-```
-
-## CLI Cheat Sheet
-
-| Command                                                                              | Description                                                            |
-| :----------------------------------------------------------------------------------- | :--------------------------------------------------------------------- |
-| `assetbin doctor`                                                                    | Check Node.js, FFmpeg, SQLite library, and provider key status         |
-| `assetbin search <query> [--type] [--category] [--ratio] [--source] [--json]`        | Search remote commercial-safe providers                                |
-| `assetbin fetch <source:id> [--collection <name>] [--json]`                          | Download, probe, thumbnail, pHash-dedup, and ingest into `~/.assetbin` |
-| `assetbin find <query> [--type] [--category] [--ratio] [--dur] [--tag] [--json]`     | Full-text search your local library (offline)                          |
-| `assetbin get <id> [--out <dir>]`                                                    | Print absolute local path (or copy file to target directory)           |
-| `assetbin add <file-or-dir> [--type] [--category] [--source] [--license] [--author]` | Ingest local files with custom provenance                              |
-| `assetbin info <id>`                                                                 | Show full metadata, tags, collections, and license provenance          |
-| `assetbin tag list\|add\|remove`                                                     | Manage asset tags                                                      |
-| `assetbin collection list\|create\|add\|remove`                                      | Organize project collections                                           |
-| `assetbin dedup`                                                                     | Detect near-duplicate visual assets via 64-bit DCT pHash               |
-| `assetbin config list\|set <key> <value>`                                            | View (masked) or update local configuration                            |
-| `assetbin skill install\|uninstall\|status`                                          | Install or manage the Agent Skill (`skills/assetbin`)                  |
-| `assetbin web [--port 23580] [--no-open]`                                            | Start the local read-only preview UI                                   |
-
-## Development
-
-```sh
-pnpm install
-pnpm dev:cli web --no-open       # Local server + embedded UI
-pnpm dev:web                     # Vite HMR dev server proxying /api
-pnpm typecheck && pnpm test && pnpm lint && pnpm build
-pnpm version:bump patch          # Sync version across workspace packages & core
+assetbin doctor && assetbin web
 ```
 
 ## Documentation
 
-- [Requirements](docs/REQUIREMENTS.md) — Scope, taxonomy, and non-goals
-- [Technical Design](docs/TECHNICAL_DESIGN.md) — Architecture, SQLite schema, providers, CLI, Skill, and Web UI
-- [Roadmap](docs/ROADMAP.md) — Milestones and planned features
-- [Provider Keys Guide](docs/PROVIDER_KEYS.md) — Key signup links and commercial license checklist
-- [Contributing](CONTRIBUTING.md) — How to develop and add new providers
-- [Changelog](CHANGELOG.md) — Version history
+- [Agent Integration Guide](docs/AGENT.md) — `npx skills` setup, agent workflow, JSON contract & prompts
+- [Sources, Taxonomy & CLI Reference](docs/SOURCES.md) — All 12 providers, 7 types × 29 categories, full CLI table
+- [Provider Keys Guide](docs/PROVIDER_KEYS.md) — Free API key signup links & commercial compliance notes
+- [Technical Design](docs/TECHNICAL_DESIGN.md) · [Requirements](docs/REQUIREMENTS.md) · [Roadmap](docs/ROADMAP.md)
+- [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
 ## License
 
