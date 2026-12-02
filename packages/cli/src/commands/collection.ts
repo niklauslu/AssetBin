@@ -5,7 +5,7 @@ import {
   createCore,
   listCollections,
   removeFromCollection,
-} from '@aicliplib/core'
+} from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -28,7 +28,7 @@ export default defineCommand({
         return
       }
       if (cols.length === 0) {
-        consola.warn('还没有收藏篮：aicliplib collection create 雨夜项目')
+        consola.warn('还没有收藏篮：assetbin collection create 雨夜项目')
         return
       }
       for (const c of cols) consola.log(`${String(c.count).padEnd(4)} ${c.name}`)
@@ -37,7 +37,7 @@ export default defineCommand({
 
     if (action === 'create') {
       if (!name) {
-        consola.error('用法：aicliplib collection create <名称>')
+        consola.error('用法：assetbin collection create <名称>')
         process.exitCode = 1
         return
       }
@@ -49,7 +49,7 @@ export default defineCommand({
 
     if (action === 'add') {
       if (!name || !assetId) {
-        consola.error('用法：aicliplib collection add <收藏篮> <素材id>')
+        consola.error('用法：assetbin collection add <收藏篮> <素材id>')
         process.exitCode = 1
         return
       }
@@ -61,7 +61,7 @@ export default defineCommand({
 
     if (action === 'remove') {
       if (!name || !assetId) {
-        consola.error('用法：aicliplib collection remove <收藏篮> <素材id>')
+        consola.error('用法：assetbin collection remove <收藏篮> <素材id>')
         process.exitCode = 1
         return
       }
@@ -73,7 +73,7 @@ export default defineCommand({
 
     if (action === 'show') {
       if (!name) {
-        consola.error('用法：aicliplib collection show <收藏篮>')
+        consola.error('用法：assetbin collection show <收藏篮>')
         process.exitCode = 1
         return
       }
@@ -83,7 +83,7 @@ export default defineCommand({
         return
       }
       if (items.length === 0) {
-        consola.warn(`「${name}」还是空的：aicliplib collection add ${name} <id>`)
+        consola.warn(`「${name}」还是空的：assetbin collection add ${name} <id>`)
         return
       }
       for (const i of items) consola.log(`  ${i.asset_id}  ${i.added_at}`)

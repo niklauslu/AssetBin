@@ -8,7 +8,9 @@ dist/
 data/
 .env
 .dev.vars
+.assetbin/
 .aicliplib/
+packages/cli/README.md
 media/
 out/
 .v2c/

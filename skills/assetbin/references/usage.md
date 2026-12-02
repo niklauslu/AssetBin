@@ -44,7 +44,7 @@ ffmpeg -i bgm.mp3 -af loudnorm=I=-18:TP=-1.5 -t 30 bgm-norm.mp3
 /* 字体（find --type font 拿 path 后） */
 @font-face {
   font-family: "Source Han Serif";
-  src: url("file:///Users/me/.aicliplib/media/font/SourceHanSerif-VF.ttf");
+  src: url("file:///Users/me/.assetbin/media/font/SourceHanSerif-VF.ttf");
   font-display: swap;
 }
 ```
@@ -54,4 +54,4 @@ ffmpeg -i bgm.mp3 -af loudnorm=I=-18:TP=-1.5 -t 30 bgm-norm.mp3
 lottie.loadAnimation({ container: el, renderer: 'svg', loop: true, path: '<path>' })
 ```
 
-引用代码示例时注明依赖（见其 `extra` 字段）；把示例改到能跑后，用 `aicliplib save-code` 存回改进版。
+引用代码示例时注明依赖（见其 `extra` 字段）；把示例改到能跑后，用 `assetbin save-code` 存回改进版。

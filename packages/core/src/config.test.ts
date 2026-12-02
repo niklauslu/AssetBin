@@ -5,7 +5,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { configFilePath, ensureLibraryDirs, loadConfig, saveConfig, setConfigPath } from './config'
 
-const tempHome = () => mkdtemp(path.join(tmpdir(), 'aicliplib-test-'))
+const tempHome = () => mkdtemp(path.join(tmpdir(), 'assetbin-test-'))
 
 describe('config', () => {
   it('ensureLibraryDirs 建出全部目录', async () => {

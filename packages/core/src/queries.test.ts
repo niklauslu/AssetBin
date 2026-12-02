@@ -7,7 +7,7 @@ import { createCore } from './core'
 import { ingestBuffer } from './ingest'
 import { duplicateGroups, findAssets, getAssetDetail, removeAsset } from './queries'
 
-const tempHome = () => mkdtemp(path.join(tmpdir(), 'aicliplib-queries-'))
+const tempHome = () => mkdtemp(path.join(tmpdir(), 'assetbin-queries-'))
 
 async function patternPng(fn: (x: number, y: number) => number, w = 640, h = 360): Promise<Buffer> {
   const buf = Buffer.alloc(w * h)

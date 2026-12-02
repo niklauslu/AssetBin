@@ -1,7 +1,7 @@
 import { readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
-import type { AssetType } from '@aicliplib/core'
-import { createCore, ingestFromFile, sha256File } from '@aicliplib/core'
+import type { AssetType } from '@assetbin/core'
+import { createCore, ingestFromFile, sha256File } from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -11,6 +11,7 @@ const EXT_TYPE: Record<string, AssetType> = {
   png: 'image',
   webp: 'image',
   gif: 'image',
+  svg: 'image',
   mp4: 'video',
   mov: 'video',
   webm: 'video',
@@ -25,19 +26,27 @@ const EXT_TYPE: Record<string, AssetType> = {
   otf: 'font',
   woff: 'font',
   woff2: 'font',
+  cube: 'effect',
+  glb: 'model3d',
+  gltf: 'model3d',
 }
 
 export default defineCommand({
   meta: { name: 'add', description: '把本地已有文件收进库（元数据 + 缩略图 + 感知哈希）' },
   args: {
     type: { type: 'string', description: '类型；不给则按扩展名推断（.json 等推断不了的必须给）' },
+    category: { type: 'string', description: '二级小类，如 photo / icon / texture / sfx / prop' },
     tag: { type: 'string', description: '标签，逗号分隔' },
+    source: { type: 'string', description: '素材来源，如 pexels / mixkit；不给记为 local' },
+    license: { type: 'string', description: '许可名称，如 Pexels License；不给记为自有素材' },
+    author: { type: 'string', description: '作者 / 摄影者' },
+    sourceUrl: { type: 'string', description: '素材原始页面链接' },
     json: { type: 'boolean', default: false, description: '输出 JSON' },
   },
   async run({ args }) {
     const [target] = args._ as string[]
     if (!target) {
-      consola.error('用法：aicliplib add <文件或目录> [--type video] [--tag 雨,夜]')
+      consola.error('用法：assetbin add <文件或目录> [--type video] [--tag 雨,夜]')
       process.exitCode = 1
       return
     }
@@ -69,10 +78,13 @@ export default defineCommand({
       try {
         const r = await ingestFromFile(core, {
           type,
+          category: args.category ?? (ext === 'svg' ? 'icon' : ext === 'cube' ? 'lut' : undefined),
           title,
-          source: 'local',
+          source: args.source ?? 'local',
           sourceId: await sha256File(file),
-          license: '自有素材',
+          license: args.license ?? '自有素材',
+          author: args.author,
+          sourceUrl: args.sourceUrl,
           tags,
           file,
         })

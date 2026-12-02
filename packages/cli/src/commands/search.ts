@@ -1,19 +1,28 @@
-import { createCore } from '@aicliplib/core'
-import { type AssetType, createProviders, type SearchHit } from '@aicliplib/providers'
+import { createCore } from '@assetbin/core'
+import { type AssetType, createProviders, type SearchHit } from '@assetbin/providers'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
 export default defineCommand({
   meta: { name: 'search', description: '上网搜素材（多来源并列），不动本地库' },
   args: {
-    type: { type: 'string', description: '限定类型：image / video / audio' },
-    source: { type: 'string', description: '只搜某个来源，如 pexels' },
+    type: {
+      type: 'string',
+      description: '限定类型：image / video / audio / font / effect / model3d',
+    },
+    category: {
+      type: 'string',
+      description:
+        '二级小类：photo / icon / texture / hdri / broll / archive / bgm / sfx / prop 等',
+    },
+    ratio: { type: 'string', description: '画面比例：16:9 / 9:16 / 1:1' },
+    source: { type: 'string', description: '只搜某个来源，如 pexels / openverse / iconify' },
     json: { type: 'boolean', default: false, description: '输出 JSON（给程序用）' },
   },
   async run({ args }) {
     const [q] = args._ as string[]
     if (!q) {
-      consola.error('用法：aicliplib search <关键词> [--type video] [--source pexels] [--json]')
+      consola.error('用法：assetbin search <关键词> [--type video] [--source pexels] [--json]')
       process.exitCode = 1
       return
     }
@@ -39,7 +48,10 @@ export default defineCommand({
     const sources: SourceResult[] = await Promise.all(
       usable.map(async (p) => {
         try {
-          const hits = await p.search({ q, type })
+          const rawHits = await p.search({ q, type, category: args.category, ratio: args.ratio })
+          const hits = args.category
+            ? rawHits.filter((h) => !h.category || h.category === args.category)
+            : rawHits
           return {
             id: p.id,
             displayName: p.displayName,
@@ -107,11 +119,11 @@ export default defineCommand({
       if (s.hits.length > 8) consola.log(`  … 其余 ${s.hits.length - 8} 条见 --json`)
     }
     if (total === 0) {
-      consola.warn('没有搜到结果。换个更短的关键词，或检查来源配置：aicliplib doctor')
+      consola.warn('没有搜到结果。换个更短的关键词，或检查来源配置：assetbin doctor')
     } else {
       const first = sources.find((s) => s.hits.length > 0)?.hits[0]
       const firstRef = first ? sources.find((s) => s.hits.includes(first))?.id : undefined
-      if (first && firstRef) consola.success(`入库：aicliplib fetch ${firstRef}:${first.sourceId}`)
+      if (first && firstRef) consola.success(`入库：assetbin fetch ${firstRef}:${first.sourceId}`)
     }
   },
 })

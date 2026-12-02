@@ -1,5 +1,5 @@
-import { createCore, runChecks } from '@aicliplib/core'
-import { createProviders } from '@aicliplib/providers'
+import { createCore, runChecks } from '@assetbin/core'
+import { createProviders } from '@assetbin/providers'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -9,7 +9,7 @@ export default defineCommand({
     'install-ffmpeg': {
       type: 'boolean',
       default: false,
-      description: '自动下载静态 FFmpeg 到 ~/.aicliplib/bin',
+      description: '自动下载静态 FFmpeg 到 ~/.assetbin/bin',
     },
   },
   async run({ args }) {

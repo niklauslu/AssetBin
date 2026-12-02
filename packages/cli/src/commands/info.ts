@@ -1,4 +1,4 @@
-import { createCore, getAssetDetail } from '@aicliplib/core'
+import { createCore, getAssetDetail } from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -36,7 +36,7 @@ export default defineCommand({
   async run({ args }) {
     const [id] = args._ as string[]
     if (!id) {
-      consola.error('用法：aicliplib info <id>')
+      consola.error('用法：assetbin info <id>')
       process.exitCode = 1
       return
     }

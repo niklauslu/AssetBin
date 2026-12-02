@@ -5,6 +5,7 @@ import { tokenize } from './db/search-text'
 export interface FindParams {
   q?: string
   type?: string
+  category?: string
   ratio?: string
   durMin?: number
   durMax?: number
@@ -36,6 +37,10 @@ export function findAssets(core: Core, p: FindParams): { items: FoundAsset[]; to
   if (p.type) {
     where.push('a.type = ?')
     args.push(p.type)
+  }
+  if (p.category) {
+    where.push('a.category = ?')
+    args.push(p.category)
   }
   if (p.ratio) {
     where.push('a.ratio = ?')

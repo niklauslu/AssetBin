@@ -1,4 +1,4 @@
-# AIClipLib 需求说明
+# AssetBin 需求说明
 
 ## 1. 一句话
 
@@ -22,25 +22,25 @@
 
 ## 4. 范围
 
-### 4.1 素材类型
+### 4.1 素材类型（7 大类 + `category` 二级小类）
 
-| 类型              | 内容                                                   | 主要来源                                      |
-| ----------------- | ------------------------------------------------------ | --------------------------------------------- |
-| `image` 图片      | 照片、插画、贴纸、背景                                 | Pexels、Pixabay、Mixkit、Openverse、Wikimedia |
-| `video` 视频      | 实拍空镜、动态背景、叠加层                             | Pexels、Pixabay、Mixkit                       |
-| `audio` 音频      | BGM、音效                                              | Freesound、Pixabay、Mixkit                    |
-| `font` 字体       | 可商用字体                                             | Google Fonts、Fontsource                      |
-| `effect` 特效     | Lottie 动画、overlay 叠加视频、光效粒子                | LottieFiles、Mixkit，以及内置                 |
-| `transition` 转场 | 转场做法：ffmpeg xfade 参数、CSS/GSAP 写法，或叠加素材 | 内置 + 使用者添加                             |
-| `code` 代码示例   | GSAP / CSS / shader / ffmpeg 滤镜等可直接用的片段      | 内置精选 + agent 写了好的就存进来             |
+| 类型              | 二级小类 `category`                                           | 内容                                                           | 主要来源                                                                      |
+| ----------------- | ------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `video` 视频      | `broll` · `archive` · `overlay` · `background`                | 实拍空镜、太空/公版档案影像、漏光/颗粒叠加层、动态背景         | Pexels、Pixabay、Mixkit、NASA、Wikimedia、Archive                             |
+| `image` 图片      | `photo` · `artwork` · `texture` · `hdri` · `icon` · `sticker` | 摄影、馆藏名画、纸纹/PBR 材质、HDRI 环境光、SVG 图标、贴纸     | Pexels、Pixabay、Smithsonian、Openverse、Wikimedia、NASA、Iconify、Poly Haven |
+| `audio` 音频      | `bgm` · `sfx` · `ambience`                                    | 配乐 BGM、转场/UI 音效、环境底噪                               | Freesound、Openverse、Mixkit、Wikimedia、NASA、Archive                        |
+| `font` 字体       | `sans` · `serif` · `mono` · `display` · `handwriting`         | 可商用字体（TTF / OTF / WOFF2）                                | Fontsource、中文网字计划                                                      |
+| `effect` 特效     | `lottie` · `overlay` · `lut`                                  | Lottie 动画、带透明通道叠加特效、调色 LUT（`.cube`）           | useAnimations、本地添加                                                       |
+| `model3d` 3D 模型 | `prop` · `scene` · `tech` · `character`                       | `.glb` / `.gltf` 3D 模型（供 Three.js / Hyperframes 拆解镜头） | Poly Haven、本地添加                                                          |
+| `code` 代码/配方  | `transition` · `motion` · `shader` · `ffmpeg` · `template`    | 转场写法、GSAP/CSS 动效、GLSL 滤镜、FFmpeg 配方、镜头模板      | 内置精选 + agent 写了好的存进来                                               |
 
-每个类型内部再分小类（如 video 下：自然、城市、人物、抽象），小类可扩展。
+一级大类按媒体形态、预览器与消费方式划分；二级 `category` 按 AI 视频剪辑与代码视频创作（如 Lemo-Opuscar / Hyperframes / Remotion）的制作用途划分，便于 Agent 精准取件。
 
 ### 4.2 三种使用形态
 
-1. **CLI `aicliplib`**：搜、收、查、取、起网页。所有能力都能在命令行完成，供 agent 调用。
+1. **CLI `assetbin`**：搜、收、查、取、起网页。所有能力都能在命令行完成，供 agent 调用。
 2. **Skill**：一份 SKILL.md，装进 agent 的 skills 目录。写清楚：怎么查库、没查到怎么办、怎么配 key、怎么把素材用进 ffmpeg / 代码。agent 照着做。
-3. **本地预览界面**：`aicliplib web` 一条命令打开（仅监听本机）。浏览、筛选、预览素材效果、看代码示例、配置 key。收集与整理动作（搜索、下载、收藏篮）在命令行完成——agent 干活，人用界面看。
+3. **本地预览界面**：`assetbin web` 一条命令打开（仅监听本机）。浏览、筛选、预览素材效果、看代码示例、配置 key。收集与整理动作（搜索、下载、收藏篮）在命令行完成——agent 干活，人用界面看。
 4. **官网**：对外宣传展示窗口（见 §5），独立仓库、不开源。
 
 ### 4.3 必须做对的事
@@ -61,5 +61,5 @@
 ## 5. 开源与官网
 
 - **开源范围**：CLI、core、providers、本地预览界面、skill 全部以 MIT 发布；内置代码示例同为 MIT；媒体素材不分发。
-- **官网不开源**：独立私有仓库 `aicliplib-site`，Astro 构建，部署在 Cloudflare Pages。只做展示与文档（是什么、怎么装、怎么配 key、各类型素材效果），不托管素材、不承担任何功能。
+- **官网不开源**：独立私有仓库 `assetbin-site`，Astro 构建，部署在 Cloudflare Pages。只做展示与文档（是什么、怎么装、怎么配 key、各类型素材效果），不托管素材、不承担任何功能。
 - 面向个人使用者：安装路径要短，文档要能让 agent 自己读懂。

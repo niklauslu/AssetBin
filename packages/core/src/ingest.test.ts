@@ -8,7 +8,7 @@ import { createCore } from './core'
 import { ingestBuffer } from './ingest'
 
 async function tempCore() {
-  const home = await mkdtemp(path.join(tmpdir(), 'aicliplib-ingest-'))
+  const home = await mkdtemp(path.join(tmpdir(), 'assetbin-ingest-'))
   return createCore({ home })
 }
 
@@ -90,5 +90,31 @@ describe('ingest 入库', () => {
       'png',
     )
     expect(r.id).toMatch(/^local-[0-9a-f]{12}$/)
+  })
+
+  it('SVG 图标保留原 .svg 文件且生成缩略图；字体文件直接落盘', async () => {
+    const core = await tempCore()
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#55b3ff"/></svg>',
+    )
+    const rSvg = await ingestBuffer(
+      core,
+      { type: 'image', title: 'dot icon', source: 'iconify', sourceId: 'demo/dot', license: 'MIT' },
+      svg,
+      'svg',
+    )
+    expect(rSvg.path).toMatch(/\.svg$/)
+    expect(existsSync(rSvg.path as string)).toBe(true)
+
+    const fontBuf = Buffer.from('fake-ttf-bytes')
+    const rFont = await ingestBuffer(
+      core,
+      { type: 'font', title: 'Inter', source: 'fontsource', sourceId: 'inter', license: 'OFL-1.1' },
+      fontBuf,
+      'ttf',
+    )
+    expect(rFont.path).toMatch(/\.ttf$/)
+    expect(existsSync(rFont.path as string)).toBe(true)
+    expect(rFont.phash).toMatch(/^[0-9a-f]{16}$/)
   })
 })

@@ -6,9 +6,12 @@ import { searchTextOf } from './db/search-text'
 import { makeThumbnail, probeMedia } from './media/ffmpeg'
 import { pHash } from './media/phash'
 import type { AssetType } from './types'
+import { APP_VERSION } from './version'
 
 export interface IngestInput {
   type: AssetType
+  /** 二级小类，如 photo / icon / texture / broll / bgm / sfx / prop */
+  category?: string
   title: string
   /** 网络来源；本地 add 不带 */
   source?: string
@@ -37,11 +40,42 @@ const MIME_BY_EXT: Record<string, string> = {
   png: 'image/png',
   webp: 'image/webp',
   gif: 'image/gif',
+  svg: 'image/svg+xml',
   mp4: 'video/mp4',
   mov: 'video/quicktime',
   webm: 'video/webm',
+  ogv: 'video/ogg',
   mp3: 'audio/mpeg',
   wav: 'audio/wav',
+  ogg: 'audio/ogg',
+  oga: 'audio/ogg',
+  flac: 'audio/flac',
+  m4a: 'audio/mp4',
+  ttf: 'font/ttf',
+  otf: 'font/otf',
+  woff2: 'font/woff2',
+  woff: 'font/woff',
+  json: 'application/json',
+  lottie: 'application/json',
+  cube: 'text/plain',
+  glb: 'model/gltf-binary',
+  gltf: 'model/gltf+json',
+  fbx: 'application/octet-stream',
+  blend: 'application/octet-stream',
+}
+
+const DEFAULT_EXT_BY_TYPE: Record<AssetType, string> = {
+  image: 'jpg',
+  video: 'mp4',
+  audio: 'mp3',
+  font: 'ttf',
+  effect: 'json',
+  model3d: 'glb',
+  code: 'txt',
+}
+
+const DOWNLOAD_HEADERS = {
+  'User-Agent': `AssetBin/${APP_VERSION} (https://github.com/niklauslu/AssetBin)`,
 }
 
 /** 下载并入库。重复 (source, source_id) 直接跳过。 */
@@ -51,13 +85,14 @@ export async function ingestFromUrl(
 ): Promise<IngestResult> {
   const existing = findById(core, input.source, input.sourceId)
   if (existing) return { id: existing, path: null, deduped: true, phash: null }
-  const res = await fetch(input.url)
+  const res = await fetch(input.url, { headers: DOWNLOAD_HEADERS })
   if (!res.ok) throw new Error(`下载失败 ${res.status} ${input.url}`)
   const buf = Buffer.from(await res.arrayBuffer())
-  return ingestBuffer(core, input, buf, extFromUrl(input.url))
+  const ext = extFromUrl(input.url) ?? extFromContentType(res.headers.get('content-type'))
+  return ingestBuffer(core, input, buf, ext)
 }
 
-/** 本地文件入库（aicliplib add 用） */
+/** 本地文件入库（assetbin add 用） */
 export async function ingestFromFile(
   core: Core,
   input: IngestInput & { file: string },
@@ -78,13 +113,13 @@ export async function ingestBuffer(
   const existing = findById(core, input.source, input.sourceId)
   if (existing) return { id: existing, path: null, deduped: true, phash: null }
 
+  const fileHash = await sha256Buffer(buf)
   const id =
     input.source && input.sourceId
       ? `${input.source}:${input.sourceId}`
-      : `local-${(await sha256Buffer(buf)).slice(0, 12)}`
+      : `local-${fileHash.slice(0, 12)}`
   const safeId = id.replace(/[^a-zA-Z0-9._-]/g, '-')
 
-  // 先探格式（图片走 sharp，音视频走 ffprobe）
   let ext = extHint ?? ''
   let width: number | null = null
   let height: number | null = null
@@ -94,30 +129,65 @@ export async function ingestBuffer(
   let thumbPath: string | null = null
   let mime: string | null = null
   let ratio: string | null = null
+  let warn: unknown
 
   if (input.type === 'image') {
-    const img = sharp(buf)
-    const meta = await img.metadata()
-    ext = ext || (meta.format ?? 'jpg')
-    width = meta.width ?? null
-    height = meta.height ?? null
-    mime = MIME_BY_EXT[ext] ?? `image/${meta.format ?? 'jpeg'}`
-    phash = await pHash(buf)
-    ratio = ratioOf(width, height)
-    thumbPath = await writeThumb(
+    const isSvg = ext === 'svg' || looksLikeSvg(buf)
+    if (isSvg) ext = 'svg'
+    try {
+      const img = sharp(buf)
+      const meta = await img.metadata()
+      ext = ext || (meta.format ?? 'jpg')
+      width = meta.width ?? null
+      height = meta.height ?? null
+      mime = MIME_BY_EXT[ext] ?? `image/${meta.format ?? 'jpeg'}`
+      ratio = ratioOf(width, height)
+      const thumbBuf = isSvg
+        ? await sharp(buf, { density: 144 })
+            .resize(480, 480, { fit: 'inside', withoutEnlargement: false })
+            .flatten({ background: '#18191c' })
+            .jpeg({ quality: 85 })
+            .toBuffer()
+        : await img.resize(480, null, { withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer()
+      phash = await pHash(isSvg ? thumbBuf : buf)
+      thumbPath = await writeThumb(core, safeId, thumbBuf)
+    } catch (err) {
+      ext = ext || 'jpg'
+      mime = MIME_BY_EXT[ext] ?? 'image/jpeg'
+      phash = fileHash.slice(0, 16)
+      warn = err
+    }
+    const finalPath = await persistFile(core, input.type, safeId, ext, buf)
+    return finish(
       core,
-      safeId,
-      await img.resize(480, null, { withoutEnlargement: true }).jpeg({ quality: 80 }).toBuffer(),
+      {
+        id,
+        input,
+        path: finalPath,
+        ext,
+        width,
+        height,
+        duration,
+        fps,
+        ratio,
+        phash,
+        thumbPath,
+        mime,
+        size: buf.length,
+      },
+      warn,
     )
-  } else {
+  }
+
+  if (input.type === 'video' || input.type === 'audio') {
     const ffprobe = core.ffmpeg.ffprobePath
     const ffmpeg = core.ffmpeg.ffmpegPath
-    ext = ext || (input.type === 'audio' ? 'mp3' : 'mp4')
+    ext = ext || DEFAULT_EXT_BY_TYPE[input.type]
     mime = MIME_BY_EXT[ext] ?? null
+    const finalPath = await persistFile(core, input.type, safeId, ext, buf)
     if (ffprobe) {
-      const tmpPath = await persistFile(core, input.type, safeId, ext, buf)
       try {
-        const meta = await probeMedia(ffprobe, tmpPath)
+        const meta = await probeMedia(ffprobe, finalPath)
         width = meta.width
         height = meta.height
         duration = meta.durationSec
@@ -125,9 +195,8 @@ export async function ingestBuffer(
         ratio = ratioOf(width, height)
         if (ffmpeg && input.type === 'video' && meta.durationSec) {
           const at = Math.min(1, meta.durationSec / 2)
-          const raw = tmpPath
-          const shot = path.join(path.dirname(tmpPath), `${safeId}-shot.png`)
-          await makeThumbnail(ffmpeg, raw, shot, at)
+          const shot = path.join(path.dirname(finalPath), `${safeId}-shot.png`)
+          await makeThumbnail(ffmpeg, finalPath, shot, at)
           phash = await pHash(shot)
           thumbPath = await writeThumb(
             core,
@@ -139,49 +208,36 @@ export async function ingestBuffer(
           )
           await rm(shot)
         }
-        return finish(core, {
-          id,
-          input,
-          path: tmpPath,
-          ext,
-          width,
-          height,
-          duration,
-          fps,
-          ratio,
-          phash,
-          thumbPath,
-          mime,
-          size: buf.length,
-        })
       } catch (err) {
-        // 探测失败也别浪费已下载的文件
-        return finish(
-          core,
-          {
-            id,
-            input,
-            path: tmpPath,
-            ext,
-            width,
-            height,
-            duration,
-            fps,
-            ratio,
-            phash,
-            thumbPath,
-            mime,
-            size: buf.length,
-          },
-          err,
-        )
+        warn = err
       }
     }
-    // 软依赖降级：没 ffprobe，只存文件与哈希
+    if (!phash && input.type === 'audio') phash = fileHash.slice(0, 16)
+    return finish(
+      core,
+      {
+        id,
+        input,
+        path: finalPath,
+        ext,
+        width,
+        height,
+        duration,
+        fps,
+        ratio,
+        phash,
+        thumbPath,
+        mime,
+        size: buf.length,
+      },
+      warn,
+    )
   }
 
-  const finalPath =
-    input.type === 'image' ? await persistFile(core, input.type, safeId, ext, buf) : null
+  // font / effect 等非音视频文件直接落盘并按文件哈希去重
+  ext = ext || DEFAULT_EXT_BY_TYPE[input.type] || 'bin'
+  mime = MIME_BY_EXT[ext] ?? 'application/octet-stream'
+  const finalPath = await persistFile(core, input.type, safeId, ext, buf)
   return finish(core, {
     id,
     input,
@@ -192,11 +248,42 @@ export async function ingestBuffer(
     duration,
     fps,
     ratio,
-    phash,
+    phash: fileHash.slice(0, 16),
     thumbPath,
     mime,
     size: buf.length,
   })
+}
+
+function looksLikeSvg(buf: Buffer): boolean {
+  const head = buf.subarray(0, 256).toString('utf8').trimStart()
+  return head.startsWith('<svg') || (head.startsWith('<?xml') && head.includes('<svg'))
+}
+
+function extFromContentType(ct: string | null): string | undefined {
+  if (!ct) return undefined
+  const base = ct.split(';')[0]?.trim().toLowerCase() ?? ''
+  const map: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+    'image/svg+xml': 'svg',
+    'video/mp4': 'mp4',
+    'video/webm': 'webm',
+    'video/ogg': 'ogv',
+    'audio/mpeg': 'mp3',
+    'audio/wav': 'wav',
+    'audio/x-wav': 'wav',
+    'audio/ogg': 'ogg',
+    'audio/flac': 'flac',
+    'font/ttf': 'ttf',
+    'font/otf': 'otf',
+    'font/woff2': 'woff2',
+    'font/woff': 'woff',
+    'application/json': 'json',
+  }
+  return map[base]
 }
 
 function findById(core: Core, source?: string, sourceId?: string): string | null {
@@ -280,7 +367,7 @@ function finish(core: Core, a: FinishArgs, warn?: unknown): IngestResult {
     .run(
       a.id,
       a.input.type,
-      null,
+      a.input.category ?? null,
       a.input.title,
       a.input.description ?? '',
       a.path,
@@ -324,6 +411,6 @@ function finish(core: Core, a: FinishArgs, warn?: unknown): IngestResult {
 
 function extFromUrl(url: string): string | undefined {
   const clean = url.split('?')[0] ?? url
-  const m = /\.([a-zA-Z0-9]{2,5})$/.exec(clean)
+  const m = /\.([a-zA-Z0-9]{2,6})$/.exec(clean)
   return m?.[1]?.toLowerCase()
 }

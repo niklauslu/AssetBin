@@ -1,5 +1,5 @@
-import { createCore } from '@aicliplib/core'
-import { resolveWebDist, startServer } from '@aicliplib/server'
+import { createCore } from '@assetbin/core'
+import { resolveWebDist, startServer } from '@assetbin/server'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -13,18 +13,18 @@ export default defineCommand({
     const core = await createCore()
     const port = Number(args.port) || core.config.port
     if (!resolveWebDist()) {
-      consola.warn('未找到网页构建产物，只有 API 可用。先跑 pnpm --filter @aicliplib/web build')
+      consola.warn('未找到网页构建产物，只有 API 可用。先跑 pnpm --filter @assetbin/web build')
     }
     try {
       const server = await startServer({ core, port })
-      consola.box(`AIClipLib 已启动\n\n  ${server.url}\n\n  Ctrl+C 停止`)
+      consola.box(`AssetBin 已启动\n\n  ${server.url}\n\n  Ctrl+C 停止`)
       if (args.open) {
         const { default: open } = await import('open')
         await open(server.url)
       }
     } catch (error) {
       consola.error(`启动失败：${error instanceof Error ? error.message : String(error)}`)
-      consola.info('端口被占用？换一个：aicliplib web --port 23581')
+      consola.info('端口被占用？换一个：assetbin web --port 23581')
       process.exitCode = 1
     }
   },

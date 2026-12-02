@@ -1,4 +1,4 @@
-import { createCore, duplicateGroups, removeAsset } from '@aicliplib/core'
+import { createCore, duplicateGroups, removeAsset } from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 

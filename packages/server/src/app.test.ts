@@ -1,7 +1,7 @@
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { type Core, createCore, ingestBuffer, loadConfig } from '@aicliplib/core'
+import { type Core, createCore, ingestBuffer, loadConfig } from '@assetbin/core'
 import sharp from 'sharp'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from './app'
@@ -9,7 +9,7 @@ import { createApp } from './app'
 let core: Core
 
 beforeEach(async () => {
-  const home = await mkdtemp(path.join(tmpdir(), 'aicliplib-server-'))
+  const home = await mkdtemp(path.join(tmpdir(), 'assetbin-server-'))
   core = await createCore({ home })
   const buf = await sharp({
     create: { width: 640, height: 360, channels: 3, background: { r: 40, g: 90, b: 160 } },
@@ -89,9 +89,10 @@ describe('API', () => {
     expect(d.providers.find((p) => p.id === 'pexels')?.configured).toBe(true)
   })
 
-  it('配置目录检查出现在 doctor checks', async () => {
+  it('配置目录检查与版本号出现在 doctor 响应', async () => {
     const res = await createApp({ core }).request('/api/v1/doctor')
-    const d = (await res.json()) as { checks: { name: string; ok: boolean }[] }
+    const d = (await res.json()) as { version: string; checks: { name: string; ok: boolean }[] }
+    expect(d.version).toMatch(/^\d+\.\d+\.\d+/)
     expect(d.checks.some((c) => c.name === '素材来源')).toBe(true)
   })
 })

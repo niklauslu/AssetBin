@@ -7,14 +7,14 @@ import { installTargets, resolveSkillSource } from '../skill-source'
 export default defineCommand({
   meta: {
     name: 'skill',
-    description: '把 aicliplib skill 装进 agent 的 skills 目录：install / uninstall / status',
+    description: '把 assetbin skill 装进 agent 的 skills 目录：install / uninstall / status',
   },
   async run({ args }) {
     const [action] = args._ as string[]
 
     if (!action || action === 'status') {
       const source = resolveSkillSource()
-      consola.log(`skill 源：${source ?? '未找到（设 AICLIPLIB_SKILL_DIR 指向 skills/aicliplib）'}`)
+      consola.log(`skill 源：${source ?? '未找到（设 ASSETBIN_SKILL_DIR 指向 skills/assetbin）'}`)
       for (const t of installTargets()) {
         consola.log(`${t.exists ? '✔ 已安装' : '· 未安装'}  ${t.dest}`)
       }
@@ -24,7 +24,7 @@ export default defineCommand({
     if (action === 'install') {
       const source = resolveSkillSource()
       if (!source) {
-        consola.error('找不到 skill 源目录（skills/aicliplib）。开发环境请设 AICLIPLIB_SKILL_DIR')
+        consola.error('找不到 skill 源目录（skills/assetbin）。开发环境请设 ASSETBIN_SKILL_DIR')
         process.exitCode = 1
         return
       }
@@ -36,7 +36,7 @@ export default defineCommand({
         cpSync(source, t.dest, { recursive: true })
         consola.success(`已安装 → ${t.dest}`)
       }
-      consola.info('agent 现在能通过 skill 描述自动触发 aicliplib 流程')
+      consola.info('agent 现在能通过 skill 描述自动触发 assetbin 流程')
       return
     }
 

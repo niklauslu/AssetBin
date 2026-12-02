@@ -24,8 +24,20 @@
           }
         }
       }
+    },
+    {
+      // biome markdown formatter 会破坏 SKILL.md 顶部的 YAML frontmatter 缩进与分隔线
+      "includes": ["**/SKILL.md"],
+      "formatter": {
+        "enabled": false
+      }
     }
   ],
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
   "javascript": {
     "formatter": {
       "quoteStyle": "single",

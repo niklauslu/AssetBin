@@ -1,13 +1,35 @@
+import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'tsup'
+
+const pkgDir = path.dirname(fileURLToPath(import.meta.url))
+const rootDir = path.resolve(pkgDir, '../..')
 
 export default defineConfig({
   entry: { cli: 'src/main.ts' },
   outDir: 'dist',
   format: ['esm'],
   target: 'node20',
-  // 原生模块保持外部依赖；workspace 包随 tsup 默认 external（链接解析）。
-  // TODO(阶段 4 发布)：noExternal 打包 @aicliplib/*，并把 core 迁移 SQL 与 web dist 拷进 dist。
-  external: ['better-sqlite3', 'sharp'],
+  clean: true,
+  // 内部 workspace 包打包进单文件；原生模块与公开运行时依赖保持 external
+  noExternal: [/^@assetbin\//],
+  external: ['better-sqlite3', 'sharp', 'hono', '@hono/node-server', 'citty', 'consola', 'open'],
   banner: { js: '#!/usr/bin/env node' },
   sourcemap: true,
+  async onSuccess() {
+    const distDir = path.join(pkgDir, 'dist')
+    const copies: [string, string][] = [
+      [path.join(rootDir, 'packages/core/src/db/migrations'), path.join(distDir, 'migrations')],
+      [path.join(rootDir, 'packages/web/dist'), path.join(distDir, 'web')],
+      [path.join(rootDir, 'skills/assetbin'), path.join(distDir, 'skills/assetbin')],
+      [path.join(rootDir, 'README.md'), path.join(pkgDir, 'README.md')],
+    ]
+    for (const [src, dest] of copies) {
+      if (!existsSync(src)) continue
+      rmSync(dest, { recursive: true, force: true })
+      mkdirSync(path.dirname(dest), { recursive: true })
+      cpSync(src, dest, { recursive: true })
+    }
+  },
 })

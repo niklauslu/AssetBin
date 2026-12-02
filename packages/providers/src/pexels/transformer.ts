@@ -5,6 +5,7 @@ export function transformPhoto(photo: PexelsPhoto): SearchHit {
   return {
     sourceId: String(photo.id),
     type: 'image',
+    category: 'photo',
     title: photo.alt || `Photo by ${photo.photographer}`,
     width: photo.width,
     height: photo.height,
@@ -30,6 +31,7 @@ export function transformVideo(video: PexelsVideo): SearchHit {
   return {
     sourceId: String(video.id),
     type: 'video',
+    category: 'broll',
     title: `Video by ${video.user.name}`,
     width: file.width ?? video.width,
     height: file.height ?? video.height,

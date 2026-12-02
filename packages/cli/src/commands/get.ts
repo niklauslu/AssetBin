@@ -1,6 +1,6 @@
 import { copyFileSync, mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { createCore, getAssetDetail } from '@aicliplib/core'
+import { createCore, getAssetDetail } from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -13,14 +13,14 @@ export default defineCommand({
   async run({ args }) {
     const [id] = args._ as string[]
     if (!id) {
-      consola.error('用法：aicliplib get <id> [--out <dir>]')
+      consola.error('用法：assetbin get <id> [--out <dir>]')
       process.exitCode = 1
       return
     }
     const core = await createCore()
     const found = getAssetDetail(core, id)
     if (!found) {
-      consola.error(`库里没有 ${id}。先查：aicliplib find <关键词> --json`)
+      consola.error(`库里没有 ${id}。先查：assetbin find <关键词> --json`)
       process.exitCode = 1
       return
     }

@@ -1,5 +1,5 @@
-import { createCore, ingestFromUrl } from '@aicliplib/core'
-import { createProviders, type SearchHit } from '@aicliplib/providers'
+import { createCore, ingestFromUrl } from '@assetbin/core'
+import { createProviders, type SearchHit } from '@assetbin/providers'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -11,7 +11,7 @@ export default defineCommand({
   async run({ args }) {
     const [ref] = args._ as string[]
     if (!ref?.includes(':')) {
-      consola.error('用法：aicliplib fetch <provider:id>   如 aicliplib fetch pexels:12345')
+      consola.error('用法：assetbin fetch <provider:id>   如 assetbin fetch pexels:12345')
       process.exitCode = 1
       return
     }
@@ -20,9 +20,10 @@ export default defineCommand({
     const assetId = ref.slice(sep + 1)
 
     const core = await createCore()
-    const provider = createProviders(core.config).find((p) => p.id === providerId)
+    const providers = createProviders(core.config)
+    const provider = providers.find((p) => p.id === providerId)
     if (!provider) {
-      consola.error(`未知来源：${providerId}（已接入：pexels / pixabay / mixkit）`)
+      consola.error(`未知来源：${providerId}（已接入：${providers.map((p) => p.id).join(' / ')}）`)
       process.exitCode = 1
       return
     }
@@ -32,7 +33,6 @@ export default defineCommand({
       hit = await provider.getAsset(assetId)
     } catch (error) {
       consola.error(`获取失败：${error instanceof Error ? error.message : error}`)
-      consola.info('Mixkit 的 id 来自 search 结果（如 video-123456），直接 fetch 可用确定性 URL')
       process.exitCode = 1
       return
     }
@@ -42,12 +42,14 @@ export default defineCommand({
     const result = await ingestFromUrl(core, {
       url: resolved.url,
       type: hit.type,
+      category: hit.category,
       title: hit.title,
       source: provider.id,
       sourceId: hit.sourceId,
       sourceUrl: resolved.sourceUrl,
       author: resolved.author,
       license: resolved.license,
+      licenseUrl: resolved.licenseUrl,
       tags: hit.tags,
       thumbUrl: hit.thumbUrl,
     })
@@ -60,14 +62,17 @@ export default defineCommand({
       consola.warn(`已在库中，跳过重复下载：${result.id}`)
       return
     }
-    const commercial = /CC0|OFL|MIT|Pexels|Pixabay|Mixkit/i.test(resolved.license)
-      ? '可商用'
-      : '注意许可限制'
+    const commercial =
+      /CC0|Public Domain|PDM|CC[\s-]BY|OFL|MIT|Apache|ISC|BSD|Unlicense|Pexels|Pixabay|Mixkit/i.test(
+        resolved.license,
+      )
+        ? '可商用'
+        : '注意许可限制'
     consola.success(`已入库 ${result.id}`)
     consola.log(`  路径  ${result.path ?? '（详情见 info）'}`)
     consola.log(
       `  许可  ${resolved.license} · ${commercial}${resolved.author ? ` · 作者 ${resolved.author}` : ''}`,
     )
-    consola.log(`  查库  aicliplib find "${hit.title.slice(0, 12)}" --json`)
+    consola.log(`  查库  assetbin find "${hit.title.slice(0, 12)}" --json`)
   },
 })

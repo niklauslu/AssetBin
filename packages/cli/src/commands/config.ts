@@ -1,4 +1,4 @@
-import { loadConfig, maskConfig, resolveHome, saveConfig, setConfigPath } from '@aicliplib/core'
+import { loadConfig, maskConfig, resolveHome, saveConfig, setConfigPath } from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -11,13 +11,13 @@ export default defineCommand({
     if (!action || action === 'list') {
       const config = await loadConfig(home)
       consola.log(JSON.stringify(maskConfig(config), null, 2))
-      consola.info('设置示例：aicliplib config set providers.pexels.apiKey <your-key>')
+      consola.info('设置示例：assetbin config set providers.pexels.apiKey <your-key>')
       return
     }
 
     if (action === 'set') {
       if (!key || !value) {
-        consola.error('用法：aicliplib config set <key> <value>')
+        consola.error('用法：assetbin config set <key> <value>')
         process.exitCode = 1
         return
       }

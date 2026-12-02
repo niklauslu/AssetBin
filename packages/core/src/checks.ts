@@ -10,6 +10,8 @@ export interface CheckItem {
 export interface ProviderStatus {
   id: string
   displayName: string
+  types?: string[]
+  requiresKey?: boolean
   configured: boolean
   hint: string
 }
@@ -35,7 +37,7 @@ export function runChecks(core: Core, providers?: ProviderStatus[]): CheckItem[]
           name: 'FFmpeg',
           ok: false,
           detail: '未检测到（缩略图 / 时长 / 视频 pHash 已降级）',
-          hint: 'brew install ffmpeg；或等 aicliplib doctor --install-ffmpeg 接入自动下载',
+          hint: 'brew install ffmpeg；或等 assetbin doctor --install-ffmpeg 接入自动下载',
         },
     {
       name: '素材来源',

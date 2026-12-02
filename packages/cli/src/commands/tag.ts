@@ -1,4 +1,4 @@
-import { addTags, createCore, listTags, removeTags } from '@aicliplib/core'
+import { addTags, createCore, listTags, removeTags } from '@assetbin/core'
 import { defineCommand } from 'citty'
 import { consola } from 'consola'
 
@@ -27,7 +27,7 @@ export default defineCommand({
 
     if (action === 'add' || action === 'remove') {
       if (!id || !tagArg) {
-        consola.error(`用法：aicliplib tag ${action} <id> <标签,逗号分隔>`)
+        consola.error(`用法：assetbin tag ${action} <id> <标签,逗号分隔>`)
         process.exitCode = 1
         return
       }

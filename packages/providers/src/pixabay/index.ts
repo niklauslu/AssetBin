@@ -1,6 +1,7 @@
 import {
   type AssetType,
   BaseProvider,
+  matchesOrientation,
   orientationOf,
   type ResolvedAsset,
   type SearchHit,
@@ -20,7 +21,8 @@ const VIDEO_API = 'https://pixabay.com/api/videos/'
 export class PixabayProvider extends BaseProvider {
   readonly id = 'pixabay'
   readonly displayName = 'Pixabay'
-  readonly types: AssetType[] = ['image', 'video', 'audio']
+  readonly types: AssetType[] = ['image', 'video']
+  override readonly requiresKey = true
 
   constructor(private apiKey?: string) {
     super()
@@ -54,7 +56,9 @@ export class PixabayProvider extends BaseProvider {
     const hits = data.hits.map((h) =>
       isVideo ? transformVideo(h as PixabayVideoHit) : transformImage(h as PixabayImageHit),
     )
-    return filterDuration(hits, query)
+    // Pixabay 视频接口忽略 orientation 参数（竖屏搜索会静默混入横屏片），按实际尺寸兜底过滤
+    const oriented = hits.filter((h) => matchesOrientation(h, orientationOf(query.ratio)))
+    return filterDuration(oriented, query)
   }
 
   async getAsset(id: string): Promise<SearchHit> {

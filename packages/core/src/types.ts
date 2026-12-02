@@ -1,4 +1,20 @@
-export type AssetType = 'image' | 'video' | 'audio' | 'font' | 'effect' | 'transition' | 'code'
+/**
+ * 7 个一级大类（按媒体形态、预览器与剪辑/代码消费方式划分）：
+ * - video / image / audio / font / effect / model3d：文件落地在 ~/.assetbin/media/<type>/
+ * - code：文本配方（转场、动效、Shader、FFmpeg 命令、镜头模板），存数据库 content
+ */
+export type AssetType = 'image' | 'video' | 'audio' | 'font' | 'effect' | 'model3d' | 'code'
+
+/** 各大类推荐的二级小类（category），按 AI 视频剪辑与创作环节用途划分 */
+export const ASSET_CATEGORIES: Record<AssetType, readonly string[]> = {
+  video: ['broll', 'archive', 'overlay', 'background'],
+  image: ['photo', 'artwork', 'texture', 'hdri', 'icon', 'sticker'],
+  audio: ['bgm', 'sfx', 'ambience'],
+  font: ['sans', 'serif', 'mono', 'display', 'handwriting'],
+  effect: ['lottie', 'overlay', 'lut'],
+  model3d: ['prop', 'scene', 'tech', 'character'],
+  code: ['transition', 'motion', 'shader', 'ffmpeg', 'template'],
+} as const
 
 /** 与数据库 assets 表列名一致（snake_case） */
 export interface AssetRow {
@@ -7,9 +23,9 @@ export interface AssetRow {
   category: string | null
   title: string
   description: string
-  /** 本地绝对路径；code / transition 为 NULL */
+  /** 本地绝对路径；code 为 NULL */
   path: string | null
-  /** code / transition 的正文 */
+  /** code 的正文 */
   content: string | null
   /** code 的语言：js / css / glsl / ffmpeg */
   language: string | null

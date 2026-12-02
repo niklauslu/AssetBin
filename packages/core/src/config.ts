@@ -8,16 +8,24 @@ export interface AppConfig {
   /** FFmpeg 可执行文件路径；不设则从 PATH 查找 */
   ffmpegPath?: string
   ffprobePath?: string
-  /** 各素材来源的 key，使用者自行配置，明文存本机 */
-  providers: Record<string, { apiKey?: string }>
+  /** 各素材来源的 key / token，使用者自行配置，明文存本机 */
+  providers: Record<string, { apiKey?: string; token?: string }>
 }
 
 export const DEFAULT_CONFIG: AppConfig = { port: 23580, providers: {} }
 
-export const MEDIA_SUBDIRS = ['image', 'video', 'audio', 'font', 'effect', 'thumb'] as const
+export const MEDIA_SUBDIRS = [
+  'image',
+  'video',
+  'audio',
+  'font',
+  'effect',
+  'model3d',
+  'thumb',
+] as const
 
 export function resolveHome(explicit?: string): string {
-  return explicit ?? process.env.AICLIPLIB_HOME ?? path.join(os.homedir(), '.aicliplib')
+  return explicit ?? process.env.ASSETBIN_HOME ?? path.join(os.homedir(), '.assetbin')
 }
 
 export async function ensureLibraryDirs(home: string): Promise<string> {

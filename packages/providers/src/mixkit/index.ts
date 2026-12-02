@@ -58,6 +58,7 @@ export class MixkitProvider extends BaseProvider {
       hits.push({
         sourceId: `video-${id}`,
         type: 'video',
+        category: 'broll',
         title,
         thumbUrl: `https://assets.mixkit.co/videos/${id}/${id}-thumb-360-0.jpg`,
         previewUrl: videoFileUrl(id),
@@ -88,6 +89,7 @@ export class MixkitProvider extends BaseProvider {
       hits.push({
         sourceId: `audio-${itemId || url.split('/').pop()?.replace('.mp3', '')}`,
         type: 'audio',
+        category: 'bgm',
         title: card.match(AUDIO_TITLE_RE)?.[1]?.trim() ?? `Mixkit Music #${itemId}`,
         author:
           card
@@ -110,6 +112,7 @@ export class MixkitProvider extends BaseProvider {
       hits.push({
         sourceId: `audio-${id}`,
         type: 'audio',
+        category: 'bgm',
         title: `Mixkit Music #${id}`,
         author: 'Mixkit',
         previewUrl: m[0],
@@ -131,6 +134,7 @@ export class MixkitProvider extends BaseProvider {
       return {
         sourceId: `audio-${numeric}`,
         type: 'audio',
+        category: 'bgm',
         title: `Mixkit Music #${numeric}`,
         author: 'Mixkit',
         downloadUrl: url,
@@ -142,6 +146,7 @@ export class MixkitProvider extends BaseProvider {
     return {
       sourceId: `video-${numeric}`,
       type: 'video',
+      category: 'broll',
       title: `Mixkit Video #${numeric}`,
       author: 'Mixkit',
       thumbUrl: `https://assets.mixkit.co/videos/${numeric}/${numeric}-thumb-360-0.jpg`,

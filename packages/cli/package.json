@@ -1,14 +1,37 @@
 {
-  "name": "aicliplib",
-  "version": "0.1.0",
-  "description": "AI 剪辑素材库：搜、收、查、取，一条命令起本地网页界面",
+  "name": "assetbin",
+  "version": "0.2.0",
+  "description": "Local commercial-safe asset library & CLI for AI video editing and creative coding (12 stock sources, SQLite FTS5, pHash dedup, license tracking, local web preview).",
   "license": "MIT",
   "type": "module",
+  "author": "Lu Cong",
+  "homepage": "https://github.com/niklauslu/AssetBin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niklauslu/AssetBin.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/niklauslu/AssetBin/issues"
+  },
+  "keywords": [
+    "assetbin",
+    "asset-library",
+    "stock-media",
+    "video-editing",
+    "ai-agent",
+    "agent-skill",
+    "ffmpeg",
+    "cli",
+    "sqlite",
+    "cc0"
+  ],
   "bin": {
-    "aicliplib": "dist/cli.js"
+    "assetbin": "dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md"
   ],
   "engines": {
     "node": ">=20"
@@ -19,14 +42,19 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@aicliplib/core": "workspace:*",
-    "@aicliplib/providers": "workspace:*",
-    "@aicliplib/server": "workspace:*",
+    "@hono/node-server": "^1.13.0",
+    "better-sqlite3": "^12.0.0",
     "citty": "^0.1.6",
     "consola": "^3.2.0",
-    "open": "^10.1.0"
+    "hono": "^4.6.0",
+    "open": "^10.1.0",
+    "sharp": "^0.34.0"
   },
   "devDependencies": {
+    "@assetbin/core": "workspace:*",
+    "@assetbin/providers": "workspace:*",
+    "@assetbin/server": "workspace:*",
+    "@assetbin/web": "workspace:*",
     "tsup": "^8.0.0",
     "tsx": "^4.19.0",
     "typescript": "^5.8.0"

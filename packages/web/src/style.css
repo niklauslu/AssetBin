@@ -1,1 +1,98 @@
 @import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg: #07080a;
+  --surface: #101111;
+  --elevated: #1b1c1e;
+  --track: #222325;
+  --hover: rgba(255, 255, 255, 0.04);
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.12);
+  --fg: #f4f4f5;
+  --fg-2: #d4d4d8;
+  --fg-3: #a1a1aa;
+  --fg-muted: #8b8d8f;
+  --fg-placeholder: #6b6d70;
+  --accent: #55b3ff;
+  --accent-fg: #071018;
+  --accent-border: rgba(85, 179, 255, 0.5);
+  --accent-ring: rgba(85, 179, 255, 0.16);
+  --ok-bg: rgba(16, 185, 129, 0.1);
+  --ok-fg: #34d399;
+  --ok-border: rgba(16, 185, 129, 0.25);
+  --warn-fg: #fbbf24;
+  --danger-bg: rgba(69, 10, 10, 0.4);
+  --danger-border: rgba(127, 29, 29, 0.6);
+  --danger-fg: #fca5a5;
+  --card-shadow: 0 0 0 1px rgb(27, 28, 30);
+  --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --btn-accent-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="light"] {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --elevated: #eef0f3;
+  --track: #dde1e7;
+  --hover: rgba(15, 23, 42, 0.045);
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --fg: #111318;
+  --fg-2: #2c313a;
+  --fg-3: #525866;
+  --fg-muted: #636976;
+  --fg-placeholder: #8b919e;
+  --accent: #0b74de;
+  --accent-fg: #ffffff;
+  --accent-border: rgba(11, 116, 222, 0.5);
+  --accent-ring: rgba(11, 116, 222, 0.16);
+  --ok-bg: rgba(5, 150, 105, 0.09);
+  --ok-fg: #047857;
+  --ok-border: rgba(5, 150, 105, 0.28);
+  --warn-fg: #b45309;
+  --danger-bg: #fef2f2;
+  --danger-border: #fecaca;
+  --danger-fg: #b91c1c;
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  --toast-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+  --btn-accent-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22), 0 1px 2px rgba(11, 116, 222, 0.25);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-track: var(--track);
+  --color-hover: var(--hover);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-2: var(--fg-2);
+  --color-fg-3: var(--fg-3);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-placeholder: var(--fg-placeholder);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-border: var(--accent-border);
+  --color-accent-ring: var(--accent-ring);
+  --color-ok-bg: var(--ok-bg);
+  --color-ok-fg: var(--ok-fg);
+  --color-ok-border: var(--ok-border);
+  --color-warn-fg: var(--warn-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-fg: var(--danger-fg);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--fg-2);
+  font-family:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+}

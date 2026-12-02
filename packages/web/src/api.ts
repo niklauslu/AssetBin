@@ -1,6 +1,6 @@
 export async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(path)
-  if (!res.ok) throw new Error(`请求失败（${res.status}）`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
   return (await res.json()) as T
 }
 
@@ -14,12 +14,15 @@ export interface CheckItem {
 export interface ProviderStatus {
   id: string
   displayName: string
+  types?: string[]
+  requiresKey?: boolean
   configured: boolean
   hint: string
 }
 
 export interface DoctorResponse {
   ok: boolean
+  version?: string
   checks: CheckItem[]
   providers: ProviderStatus[]
 }
@@ -27,6 +30,7 @@ export interface DoctorResponse {
 export interface AssetItem {
   id: string
   type: string
+  category: string | null
   title: string
   path: string | null
   duration: number | null
@@ -79,6 +83,7 @@ const qs = (params: Record<string, string | number | undefined>): string => {
 export function getAssets(params: {
   q?: string
   type?: string
+  category?: string
   ratio?: string
   tag?: string
   limit?: number
@@ -103,7 +108,7 @@ export async function saveConfigPath(key: string, value: string): Promise<Config
   })
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as { error?: string }
-    throw new Error(body.error ?? `保存失败（${res.status}）`)
+    throw new Error(body.error ?? `HTTP ${res.status}`)
   }
   return (await res.json()) as ConfigResponse
 }

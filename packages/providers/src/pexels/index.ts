@@ -18,6 +18,7 @@ export class PexelsProvider extends BaseProvider {
   readonly id = 'pexels'
   readonly displayName = 'Pexels'
   readonly types: AssetType[] = ['image', 'video']
+  override readonly requiresKey = true
 
   constructor(private apiKey?: string) {
     super()

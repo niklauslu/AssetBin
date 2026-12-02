@@ -22,6 +22,7 @@ export function transformImage(hit: PixabayImageHit): SearchHit {
   return {
     sourceId: String(hit.id),
     type: 'image',
+    category: 'photo',
     title: hit.tags || `Photo by ${hit.user}`,
     width: hit.imageWidth,
     height: hit.imageHeight,
@@ -43,6 +44,7 @@ export function transformVideo(hit: PixabayVideoHit): SearchHit {
   return {
     sourceId: String(hit.id),
     type: 'video',
+    category: 'broll',
     title: hit.tags || `Video by ${hit.user}`,
     width: rendition.width,
     height: rendition.height,

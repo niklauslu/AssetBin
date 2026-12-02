@@ -4,7 +4,7 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dbPath, openDatabase } from './db'
 
-const tempHome = () => mkdtemp(path.join(tmpdir(), 'aicliplib-test-'))
+const tempHome = () => mkdtemp(path.join(tmpdir(), 'assetbin-test-'))
 
 describe('数据库迁移', () => {
   it('建表、写入、FTS 中文可查', async () => {

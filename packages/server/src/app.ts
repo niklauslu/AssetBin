@@ -1,5 +1,6 @@
 import path from 'node:path'
 import {
+  APP_VERSION,
   type Core,
   findAssets,
   getAssetDetail,
@@ -8,8 +9,8 @@ import {
   runChecks,
   saveConfig,
   setConfigPath,
-} from '@aicliplib/core'
-import { createProviders, providerStatuses } from '@aicliplib/providers'
+} from '@assetbin/core'
+import { createProviders, providerStatuses } from '@assetbin/providers'
 import { Hono } from 'hono'
 import { resolveWebDist } from './paths'
 import { serveStaticDir } from './static'
@@ -23,6 +24,7 @@ export interface ServerOptions {
 interface AssetListItem {
   id: string
   type: string
+  category: string | null
   title: string
   path: string | null
   duration: number | null
@@ -55,6 +57,7 @@ function itemOf(
   return {
     id: String(r.id),
     type: String(r.type),
+    category: (r.category as string | null) ?? null,
     title: String(r.title),
     path: (r.path as string | null) ?? null,
     duration: (r.duration as number | null) ?? null,
@@ -81,13 +84,19 @@ export function createApp({ core, webDist }: ServerOptions) {
 
   api.get('/doctor', (c) => {
     const statuses = providerStatuses(createProviders(core.config))
-    return c.json({ ok: true, checks: runChecks(core, statuses), providers: statuses })
+    return c.json({
+      ok: true,
+      version: APP_VERSION,
+      checks: runChecks(core, statuses),
+      providers: statuses,
+    })
   })
 
   api.get('/assets', (c) => {
     const { items, total } = findAssets(core, {
       q: c.req.query('q') ?? undefined,
       type: c.req.query('type') ?? undefined,
+      category: c.req.query('category') ?? undefined,
       ratio: c.req.query('ratio') ?? undefined,
       tag: c.req.query('tag') ?? undefined,
       limit: Number(c.req.query('limit')) || 60,
