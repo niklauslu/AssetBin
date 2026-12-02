@@ -5,14 +5,14 @@ dist/
 *.db-journal
 *.db-wal
 *.db-shm
-data/
+/data/
 .env
 .dev.vars
 .assetbin/
 .aicliplib/
 packages/cli/README.md
-media/
-out/
+/media/
+/out/
 .v2c/
 .video_agent/
 
