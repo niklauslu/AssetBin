@@ -53,20 +53,18 @@ The agent automatically runs `assetbin find` (offline) → `assetbin search` (12
 > Requires **Node.js ≥ 20**. FFmpeg is optional (enables video probing and frame thumbnails).
 
 ```sh
-git clone https://github.com/niklauslu/AssetBin.git
-cd AssetBin
-pnpm install && pnpm build
-
-pnpm --filter assetbin dev doctor         # Check runtime & provider status
-pnpm --filter assetbin dev search "whoosh" --type audio --json
-pnpm dev:cli web                          # Open local UI at http://127.0.0.1:23580
+npm install -g assetbin
+assetbin doctor                           # Check runtime & provider status
+assetbin search "whoosh" --type audio --json
+assetbin web                              # Open local UI at http://127.0.0.1:23580
 ```
 
-Once published to npm, you can also install globally:
+Or run from source:
 
 ```sh
-npm install -g assetbin
-assetbin doctor && assetbin web
+git clone https://github.com/niklauslu/AssetBin.git
+cd AssetBin && pnpm install && pnpm build
+pnpm dev:cli web
 ```
 
 ## Documentation

@@ -53,20 +53,18 @@ Agent 会自动按 `assetbin find`（离线查本地）→ `assetbin search`（�
 > 需要 **Node.js ≥ 20**；FFmpeg 为软依赖（装了可自动探测视频元数据与生成帧缩略图）。
 
 ```sh
-git clone https://github.com/niklauslu/AssetBin.git
-cd AssetBin
-pnpm install && pnpm build
-
-pnpm --filter assetbin dev doctor         # 检查运行环境与来源状态
-pnpm --filter assetbin dev search "whoosh" --type audio --json
-pnpm dev:cli web                          # 打开本地预览界面 http://127.0.0.1:23580
+npm install -g assetbin
+assetbin doctor                           # 检查运行环境与来源状态
+assetbin search "whoosh" --type audio --json
+assetbin web                              # 打开本地预览界面 http://127.0.0.1:23580
 ```
 
-发布到 npm 后也可全局安装：
+或从源码运行：
 
 ```sh
-npm install -g assetbin
-assetbin doctor && assetbin web
+git clone https://github.com/niklauslu/AssetBin.git
+cd AssetBin && pnpm install && pnpm build
+pnpm dev:cli web
 ```
 
 ## 文档导航
